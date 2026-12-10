@@ -523,6 +523,12 @@ footer{margin:0 var(--pad);padding:24px 0 34px}
 body.profile-blurring #gate,body.profile-blurring #home,body.profile-blurring #nav{filter:blur(11px);transition:filter .38s var(--e);pointer-events:none}
 body.profile-blurring #veil.profile-transition{background:transparent}
 @media(prefers-reduced-motion:reduce){body.profile-blurring #gate,body.profile-blurring #home,body.profile-blurring #nav{transition:none}}
+
+/* Only the rotating hero backdrop: separate files, smooth crossfade. */
+#hero-art .banner-slide{opacity:0;z-index:0;animation:none;transition:opacity .8s ease;pointer-events:none}
+#hero-art .banner-slide.banner-current{opacity:1;z-index:2}
+#hero-art .banner-slide.banner-previous{opacity:1;z-index:1}
+@media(prefers-reduced-motion:reduce){#hero-art .banner-slide{transition:none!important}}
 </style>
 <link rel="stylesheet" href="./tailwind.generated.css" id="tailwind-build" onerror="this.remove();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';s.async=true;document.head.appendChild(s)">
 <style type="text/tailwindcss">@theme { --color-cinema: #e50914; --color-cinema-surface: #151518; --color-cinema-muted: #a2a2ac; --ease-cinema: cubic-bezier(.16,1,.3,1); --radius-cinema: 12px; }</style>
@@ -560,6 +566,7 @@ function safe(u){try{var v=new URL(u);return v.protocol==="https:"&&!v.username&
 function icon(n){var p={play:'<path fill="currentColor" stroke="none" d="M8 5v14l12-7z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="m5 12 4 5 10-10"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',x:'<path d="m6 6 12 12M18 6 6 18"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M10 21h4"/>',sound:'<path d="M11 5 6 9H2v6h4l5 4zM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14"/>',mute:'<path d="M11 5 6 9H2v6h4l5 4zM16 9l6 6m0-6-6 6"/>'};return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p[n]+'</svg>'}
 var gi=0;function face(k){var c=COLORS[k]||COLORS.blue,id="f"+(++gi);return '<svg viewBox="0 0 200 200"><defs><linearGradient id="'+id+'" x2="1" y2="1"><stop stop-color="'+c+'"/><stop offset="1" stop-color="#101019"/></linearGradient></defs><rect width="200" height="200" fill="url(#'+id+')"/><ellipse cx="70" cy="82" rx="14" ry="24" fill="#fff"/><ellipse cx="130" cy="82" rx="14" ry="24" fill="#fff"/><path d="M54 128Q100 168 146 128" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/></svg>'}
 var CATEGORY_PHOTOS={netflix:"4659e9ce6c889cce49e21e1c37c8710a.jpg",anime:"f3366095d0b0881f7c9351727264e460.jpg",dorama:"fe8e630e605b7fb26ef53393bc54bf6d.jpg"};
+var BANNER_PHOTOS={netflix:"c583350fcafa9678cc0bfaf60e17b327.jpg",anime:"89263e1befecd3cf2d57cac397a9e508.jpg",dorama:"00b89e6de56fff357da9e7d7b876bbce.jpg"};
 function art(k){return '<img class="stream-photo" src="'+(CATEGORY_PHOTOS[k]||CATEGORY_PHOTOS.netflix)+'" alt="" decoding="async">';}
 
 var AC=null,openingPlayed=false;
@@ -655,8 +662,44 @@ function enter(id){
  setTimeout(function(){if(sourceTile)sourceTile.style.visibility="";veil.hidden=true;veil.classList.remove("profile-out");document.body.classList.remove("profile-blurring");gate.inert=false;home.inert=false;nav.inert=false;profileMoving=false;},reduced?250:1630);
 }
 function leave(manage){seq++;busy=false;pid=null;clearInterval(rot);closeModal();$("#menus").innerHTML="";$("#home").hidden=true;$("#nav").hidden=true;$("#gate").hidden=false;managing=manage;renderGate();window.scrollTo(0,0)}
-function startRot(){clearInterval(rot);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)rot=setInterval(function(){if(!busy&&$("#modal").hidden&&!document.hidden)setFeatured(ORDER[(ORDER.indexOf(featured)+1)%3])},9000)}
-function setFeatured(k){if(!CATS[k])return;featured=k;var c=CATS[k];$("#hero-art").innerHTML=art(k);$("#bbsyn").textContent=c.syn;$("#bbcat").textContent="Em destaque: "+c.label;$("#bbpills").innerHTML=ORDER.map(function(x){return '<button class="bpill '+(x===k?"on":"")+'" data-feat="'+x+'" style="--c:'+CATS[x].c+'"><i></i>'+CATS[x].label+'</button>'}).join("")}
+var bannerImages={},bannerActive=null;
+function prepareBanners(){
+ var stage=$("#hero-art");
+ ORDER.forEach(function(k){
+   if(bannerImages[k])return;
+   var im=document.createElement("img");im.className="stream-photo banner-slide";im.alt="";im.decoding="async";im.loading="eager";im.dataset.banner=k;
+   bannerImages[k]=im;stage.appendChild(im);
+   im.addEventListener("load",function(){if(featured===k)showBanner(k)});
+   im.src=BANNER_PHOTOS[k];
+ });
+}
+function showBanner(k){
+ var im=bannerImages[k];if(!im||!im.complete||!im.naturalWidth)return;
+ if(bannerActive===im)return;
+ var previous=bannerActive;bannerActive=im;
+ // Incoming image is above the outgoing image during the crossfade.
+ if(previous){previous.classList.remove("banner-current");previous.classList.add("banner-previous");}
+ im.classList.remove("banner-previous");im.classList.add("banner-current");
+ ORDER.forEach(function(key){var other=bannerImages[key];if(other!==im&&other!==previous)other.classList.remove("banner-current","banner-previous")});
+ if(previous)setTimeout(function(){if(bannerActive!==previous)previous.classList.remove("banner-previous")},850);
+}
+function startRot(){
+ clearInterval(rot);
+ // The rotation also runs with reduced motion: only the transition is disabled.
+ if(!pid||$("#home").hidden)return;
+ rot=setInterval(function(){
+   if(!pid||$("#home").hidden||document.hidden||profileMoving||busy||!$("#modal").hidden)return;
+   var index=ORDER.indexOf(featured);
+   setFeatured(ORDER[(index+1)%ORDER.length]);
+ },9000);
+}
+function setFeatured(k){
+ if(!CATS[k])return;featured=k;var c=CATS[k];
+ prepareBanners();showBanner(k);
+ $("#bbsyn").textContent=c.syn;$("#bbcat").textContent="Em destaque: "+c.label;
+ $("#bbpills").innerHTML=ORDER.map(function(x){return '<button class="bpill '+(x===k?"on":"")+'" data-feat="'+x+'" aria-pressed="'+String(x===k)+'" style="--c:'+CATS[x].c+'"><i></i>'+CATS[x].label+'</button>'}).join("");
+}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&pid&&!$("#home").hidden)startRot()});
 function renderCats(){
 var d=lib(),t=$("#posters"),left=t.scrollLeft;
 var kicks={netflix:icon("play"),anime:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 14.2 9l6.8.3-5.3 4.2 1.9 6.5L12 16.4 6.4 20l1.9-6.5L3 9.3 9.8 9Z"/></svg>',dorama:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12c-1.8 4.3-9.3 9-9.3 9Z"/></svg>'};
