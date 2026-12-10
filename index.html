@@ -379,7 +379,7 @@ footer{margin:0 var(--pad);padding:24px 0 34px}
 
 /* Profile selection only: avatar moves into the center, then the home fades in. */
 #veil.profile-transition{position:fixed;inset:0;display:grid;place-items:center;background:transparent;isolation:isolate;overflow:hidden;z-index:90;animation:none}
-#veil.profile-transition::before{content:"";position:absolute;inset:0;background:#141414;opacity:0;transform:none;animation:profileBackdropIn .38s cubic-bezier(.25,.1,.25,1) forwards;pointer-events:none}
+#veil.profile-transition::before{content:"";position:absolute;inset:0;background:rgba(8,8,9,.42);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px);opacity:0;transform:none;animation:profileBackdropIn .38s cubic-bezier(.25,.1,.25,1) forwards;pointer-events:none}
 #veil.profile-transition .loader{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:15px;animation:none;transform:none;opacity:1}
 #veil.profile-transition .profile-frame{position:relative;display:grid;place-items:center;width:var(--avatar-size,112px);height:var(--avatar-size,112px);isolation:auto}
 #veil.profile-transition .profile-frame::before,#veil.profile-transition .profile-frame::after{display:none}
@@ -508,6 +508,21 @@ footer{margin:0 var(--pad);padding:24px 0 34px}
 @media(max-width:760px){#toast-stack{right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:calc(100vw - 24px);gap:7px}.cinema-toast{padding:12px 11px 14px}.cinema-toast .toast-symbol{width:32px;height:32px;flex-basis:32px}}
 @media(prefers-reduced-motion:reduce){.sec.reveal-ready{opacity:1;transform:none;transition:none}.cinema-toast,.cinema-toast.toast-exit,.mbox,.menu,.link-action.favorite.on{animation:none}.cinema-toast .toast-life{animation:none}}
 
+
+/* Compact list disclosure and translucent profile transition. */
+.library-more{gap:7px;font-size:12px;font-weight:600;height:40px;color:#bdbdc5;border-top:1px solid #ffffff10;background:transparent;transition:background .2s,color .2s}
+.library-more svg{width:15px;height:15px;transition:transform .22s var(--e)}
+.library-more:hover{color:#fff;background:#ffffff05}
+.library-more:hover svg{transform:translateY(2px)}
+.library-more[aria-expanded="true"]:hover svg{transform:translateY(-2px)}
+#veil.profile-transition::before{background:rgba(8,8,9,.42);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
+#veil.profile-transition .loader b{color:#eee;text-shadow:0 2px 10px #0008}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#veil.profile-transition::before{background:rgba(8,8,9,.65)}}
+
+#veil.profile-transition::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.profile-blurring #gate,body.profile-blurring #home,body.profile-blurring #nav{filter:blur(11px);transition:filter .38s var(--e);pointer-events:none}
+body.profile-blurring #veil.profile-transition{background:transparent}
+@media(prefers-reduced-motion:reduce){body.profile-blurring #gate,body.profile-blurring #home,body.profile-blurring #nav{transition:none}}
 </style>
 <link rel="stylesheet" href="./tailwind.generated.css" id="tailwind-build" onerror="this.remove();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';s.async=true;document.head.appendChild(s)">
 <style type="text/tailwindcss">@theme { --color-cinema: #e50914; --color-cinema-surface: #151518; --color-cinema-muted: #a2a2ac; --ease-cinema: cubic-bezier(.16,1,.3,1); --radius-cinema: 12px; }</style>
@@ -618,7 +633,7 @@ function enter(id){
  profileMoving=true;seq++;busy=false;err=null;pid=id;lib();clearInterval(rot);clearLibraryFilter("src");clearLibraryFilter("list");
  if(!muted){if(!openingPlayed)playCinemaSound().then(function(ok){if(ok)openingPlayed=true});else tone(true);}
  veil.classList.remove("profile-out");av.innerHTML=face(p.color);$("#load-name").textContent=p.name;
- gate.inert=true;home.inert=true;nav.inert=true;veil.hidden=false;
+ gate.inert=true;home.inert=true;nav.inert=true;veil.hidden=false;document.body.classList.add("profile-blurring");
  var target=av.getBoundingClientRect();
  // The frame's layout rectangle does not include the avatar's animated transform.
  target=veil.querySelector(".profile-frame").getBoundingClientRect();
@@ -635,9 +650,9 @@ function enter(id){
      gate.hidden=true;home.hidden=false;nav.hidden=false;
      $("#user").innerHTML=face(p.color)+'<svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>';
      closeNavMenus();render();window.scrollTo({top:0,behavior:"instant"});updateNav();startRot();
-   }finally{veil.classList.add("profile-out");}
+   }finally{document.body.classList.remove("profile-blurring");veil.classList.add("profile-out");}
  },reduced?180:1220);
- setTimeout(function(){if(sourceTile)sourceTile.style.visibility="";veil.hidden=true;veil.classList.remove("profile-out");gate.inert=false;home.inert=false;nav.inert=false;profileMoving=false;},reduced?250:1630);
+ setTimeout(function(){if(sourceTile)sourceTile.style.visibility="";veil.hidden=true;veil.classList.remove("profile-out");document.body.classList.remove("profile-blurring");gate.inert=false;home.inert=false;nav.inert=false;profileMoving=false;},reduced?250:1630);
 }
 function leave(manage){seq++;busy=false;pid=null;clearInterval(rot);closeModal();$("#menus").innerHTML="";$("#home").hidden=true;$("#nav").hidden=true;$("#gate").hidden=false;managing=manage;renderGate();window.scrollTo(0,0)}
 function startRot(){clearInterval(rot);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)rot=setInterval(function(){if(!busy&&$("#modal").hidden&&!document.hidden)setFeatured(ORDER[(ORDER.indexOf(featured)+1)%3])},9000)}
@@ -671,12 +686,12 @@ function filteredLinks(items,k){var f=libraryView[k],q=f.query.trim().toLocaleLo
 function libraryEmpty(k,filtered){var symbol=k==="src"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="m8 2 4 5 4-5"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.5l6.3-.9z"/></svg>';
 return '<div class="notice"><span class="notice-symbol" aria-hidden="true">'+symbol+'</span><div><h3>'+(filtered?"Nenhum resultado":k==="src"?"Nenhum link encontrado":"Seus favoritos estão vazios")+'</h3><p>'+(filtered?"Tente outro nome ou categoria.":k==="src"?"Escolha uma categoria para começar.":"Toque na estrela de um link para salvá-lo aqui.")+'</p></div>'+(filtered?'<button class="btn line" data-clear-filter="'+k+'">Limpar filtros</button>':'<a class="btn line" href="#categorias">Buscar links</a>')+'</div>'}
 function librarySection(items,k,prefix){
- var f=libraryView[k],filtered=filteredLinks(items,k),active=!!(f.query||f.category),shown=expanded[k]?filtered:filtered.slice(0,5);
+ var f=libraryView[k],filtered=filteredLinks(items,k),active=!!(f.query||f.category),shown=expanded[k]?filtered:filtered.slice(0,3);
  $("#tools-"+k).hidden=!items.length&&!active;
  var toggle=$('[data-expand="'+k+'"]');toggle.hidden=true;
  var html=(prefix||"")+shown.map(function(r){return card(r,k)}).join("");
  if(!filtered.length&&(!prefix||active))html+=libraryEmpty(k,active);
- if(filtered.length>5)html+='<button class="library-more" data-expand="'+k+'">'+(expanded[k]?"Mostrar menos":"Ver todos os "+filtered.length+" links")+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+(expanded[k]?"m6 15 6-6 6 6":"m6 9 6 6 6-6")+'"/></svg></button>';
+ if(filtered.length>3)html+='<button type="button" class="library-more" data-expand="'+k+'" aria-expanded="'+String(expanded[k])+'" aria-controls="row-'+k+'">'+(expanded[k]?"Mostrar menos":"Mostrar tudo")+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="'+(expanded[k]?"m6 15 6-6 6 6":"m6 9 6 6 6-6")+'"/></svg></button>';
  $("#row-"+k).innerHTML=html;
  return filtered.length;
 }
