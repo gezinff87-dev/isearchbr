@@ -638,18 +638,51 @@ function audioContext(){try{var A=window.AudioContext||window.webkitAudioContext
 function playCinemaSound(){
  if(muted)return Promise.resolve(false);
  var ctx=audioContext();if(!ctx)return Promise.resolve(false);
- function start(){if(ctx.state!=="running")return false;try{
- var t=ctx.currentTime+.035,master=ctx.createGain(),comp=ctx.createDynamicsCompressor();
- master.gain.value=.58;comp.threshold.value=-15;comp.ratio.value=4;master.connect(comp).connect(ctx.destination);
- [[155,82,0,.29,.46,"triangle"],[115,55,.19,.72,.52,"sine"],[230,115,.19,.52,.17,"triangle"],[460,230,.19,.38,.07,"sine"]].forEach(function(n){
- var o=ctx.createOscillator(),g=ctx.createGain(),s=t+n[2];o.type=n[5];o.frequency.setValueAtTime(n[0],s);o.frequency.exponentialRampToValueAtTime(n[1],s+n[3]);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(n[4],s+.014);g.gain.exponentialRampToValueAtTime(.0001,s+n[3]);o.connect(g).connect(master);o.start(s);o.stop(s+n[3]+.03);
- });
- var len=Math.floor(ctx.sampleRate*.8),b=ctx.createBuffer(1,len,ctx.sampleRate),a=b.getChannelData(0);
- for(var i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/len);
- var noise=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),ng=ctx.createGain();noise.buffer=b;lp.type="lowpass";lp.frequency.setValueAtTime(190,t);lp.frequency.exponentialRampToValueAtTime(1350,t+.55);ng.gain.setValueAtTime(.0001,t);ng.gain.exponentialRampToValueAtTime(.14,t+.18);ng.gain.exponentialRampToValueAtTime(.0001,t+.8);noise.connect(lp).connect(ng).connect(master);noise.start(t);noise.stop(t+.8);return true;
- }catch(e){return false}}
+ function start(){
+   if(ctx.state!=="running")return false;
+   try{
+     // Original two-impact cinema ident, built from tuned percussion and a stereo room tail.
+     var t=ctx.currentTime+.045,master=ctx.createGain(),comp=ctx.createDynamicsCompressor();
+     master.gain.value=.83;comp.threshold.value=-17;comp.knee.value=16;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.22;
+     master.connect(comp);comp.connect(ctx.destination);
+     var room=ctx.createConvolver(),wet=ctx.createGain(),ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.55),ctx.sampleRate);
+     for(var ch=0;ch<2;ch++){var samples=ir.getChannelData(ch);for(var i=0;i<samples.length;i++){var x=i/samples.length;samples[i]=(Math.random()*2-1)*Math.pow(1-x,3.1)*.46;}}
+     room.buffer=ir;wet.gain.value=.23;room.connect(wet);wet.connect(master);
+     function route(node,amount){node.connect(master);var send=ctx.createGain();send.gain.value=amount;node.connect(send);send.connect(room);}
+     function note(at,from,to,volume,length,type,attack,roomAmount){
+       var o=ctx.createOscillator(),g=ctx.createGain(),s=t+at;
+       o.type=type;o.frequency.setValueAtTime(from,s);o.frequency.exponentialRampToValueAtTime(to,s+Math.min(.12,length*.4));
+       g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(volume,s+attack);g.gain.exponentialRampToValueAtTime(.0001,s+length);
+       o.connect(g);route(g,roomAmount);o.start(s);o.stop(s+length+.02);
+     }
+     function impact(at,volume,cutoff,duration){
+       var n=ctx.createBuffer(1,Math.floor(ctx.sampleRate*duration),ctx.sampleRate),arr=n.getChannelData(0);
+       for(var j=0;j<arr.length;j++)arr[j]=(Math.random()*2-1)*Math.pow(1-j/arr.length,3);
+       var src=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),g=ctx.createGain(),s=t+at;
+       src.buffer=n;lp.type="lowpass";lp.frequency.setValueAtTime(cutoff,s);lp.frequency.exponentialRampToValueAtTime(180,s+duration*.8);
+       g.gain.setValueAtTime(volume,s);g.gain.exponentialRampToValueAtTime(.0001,s+duration);
+       src.connect(lp);lp.connect(g);route(g,.55);src.start(s);src.stop(s+duration);
+     }
+     // A short, textured hit, followed by a fuller bass hit with audible phone-speaker harmonics.
+     note(0,147,65,.52,.27,"sine",.006,.32);
+     note(0,294,143,.23,.18,"triangle",.005,.45);
+     note(0,610,340,.075,.105,"triangle",.003,.3);
+     impact(0,.32,2200,.15);
+     note(.27,108,48,.69,.92,"sine",.012,.4);
+     note(.27,216,110,.31,.72,"triangle",.009,.52);
+     note(.27,432,218,.14,.52,"triangle",.008,.62);
+     note(.27,648,327,.055,.36,"sine",.007,.55);
+     impact(.27,.36,1900,.25);
+     // Low-volume sustained resonances extend the second hit without copying a recording.
+     note(.32,165,164,.075,1.35,"sine",.11,.95);
+     note(.34,247,246,.055,1.25,"sine",.13,.9);
+     note(.37,330,329,.034,1.1,"sine",.14,.8);
+     setTimeout(function(){try{master.disconnect();comp.disconnect();room.disconnect();wet.disconnect()}catch(e){}},3400);
+     return true;
+   }catch(e){return false;}
+ }
  if(ctx.state==="running")return Promise.resolve(start());
- return ctx.resume().then(start,function(){return false});
+ try{return ctx.resume().then(start,function(){return false})}catch(e){return Promise.resolve(false)}
 }
 // Attempt the opening sound immediately; retry on the first browser-authorized gesture.
 var openingPlaying=false;
@@ -667,12 +700,14 @@ function tryOpeningSound(){
 function removeOpeningGestures(){
  document.removeEventListener("pointerdown",tryOpeningSound,true);
  document.removeEventListener("touchend",tryOpeningSound,true);
+ document.removeEventListener("click",tryOpeningSound,true);
  document.removeEventListener("keydown",tryOpeningSound,true);
 }
 function autoOpeningSound(){
  if(muted||openingPlayed)return;
  document.addEventListener("pointerdown",tryOpeningSound,{capture:true,passive:true});
  document.addEventListener("touchend",tryOpeningSound,{capture:true,passive:true});
+ document.addEventListener("click",tryOpeningSound,true);
  document.addEventListener("keydown",tryOpeningSound,true);
  tryOpeningSound();
 }
