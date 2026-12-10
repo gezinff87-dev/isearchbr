@@ -1,0 +1,10 @@
+/* Tailwind v4 production stylesheet. npm run build:css */
+@import "tailwindcss" source(none);
+@source "./index.html";
+@theme {
+  --color-cinema: #e50914;
+  --color-cinema-surface: #151518;
+  --color-cinema-muted: #a2a2ac;
+  --ease-cinema: cubic-bezier(.16, 1, .3, 1);
+  --radius-cinema: 12px;
+}
