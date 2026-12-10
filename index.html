@@ -111,7 +111,7 @@ html.intro-playing,html.intro-playing body{overflow:hidden}
 #row-src,#row-list,#row-src.grid,#row-list.grid{display:flex;flex-direction:column;align-items:stretch;gap:8px;overflow:visible;max-width:1080px;margin:0 auto;padding:0}
 .link-row{display:flex;align-items:center;gap:12px;min-width:0;border:1px solid var(--line);border-radius:9px;padding:12px;background:#101013;transition:background .2s,border-color .2s;animation:fadeUp .35s var(--e) both}
 .link-row:hover{background:#151518;border-color:var(--line2)}
-.link-emoji{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;background:color-mix(in srgb,var(--lc) 13%,#0a0a0c);border:1px solid color-mix(in srgb,var(--lc) 30%,transparent);border-radius:8px;font-size:21px}
+.link-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;background:color-mix(in srgb,var(--lc) 13%,#0a0a0c);border:1px solid color-mix(in srgb,var(--lc) 30%,transparent);border-radius:8px;font-size:21px}
 .link-details{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
 .link-name{font-weight:650;font-size:13px;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .link-url{font-size:12px;color:#a6a6ae;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -124,7 +124,7 @@ html.intro-playing,html.intro-playing body{overflow:hidden}
 .link-action.remove{color:#ff7474}
 .link-action.favorite.on{color:#46d369;border-color:#46d36955}
 #row-src .notice,#row-list .notice{flex:0 0 auto;width:100%;max-width:560px;align-self:center}
-@media(max-width:720px){.link-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:9px;padding:10px}.link-emoji{width:40px;height:40px}.link-actions{grid-column:1/-1;display:flex;justify-content:stretch;gap:5px}.link-action{flex:1;padding:0 5px;font-size:10px;height:34px;gap:4px}.link-action.favorite{flex:0 0 34px}.link-name{font-size:13px}.link-url{font-size:11px}}
+@media(max-width:720px){.link-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:9px;padding:10px}.link-icon{width:40px;height:40px}.link-actions{grid-column:1/-1;display:flex;justify-content:stretch;gap:5px}.link-action{flex:1;padding:0 5px;font-size:10px;height:34px;gap:4px}.link-action.favorite{flex:0 0 34px}.link-name{font-size:13px}.link-url{font-size:11px}}
 @media(max-width:360px){.link-action span{display:none}.link-action svg{width:17px;height:17px}.link-action{height:36px}}
 /* Category row — landscape tiles matching the supplied reference. */
 #categorias .sec-head{flex-direction:row;align-items:center;justify-content:flex-start;text-align:left;flex-wrap:wrap;gap:8px 12px;margin-bottom:7px}
@@ -294,7 +294,7 @@ button,a,input{-webkit-tap-highlight-color:transparent}
 #row-src,#row-list,#row-src.grid,#row-list.grid{max-width:none;gap:7px}
 .link-row{padding:12px 14px;border-radius:8px;background:#111113;border-color:#ffffff0d;gap:13px}
 .link-row:hover{background:#161619;border-color:#ffffff22}
-.link-emoji{border-radius:7px;background:#1b1b20;border-color:#ffffff0d}
+.link-icon{border-radius:7px;background:#1b1b20;border-color:#ffffff0d}
 .link-name{font-size:13px;letter-spacing:-.02em}
 .link-url{font-size:11px;color:#96969f}
 .link-actions{gap:5px}
@@ -420,7 +420,7 @@ footer{margin:0 var(--pad);padding:24px 0 34px}
 .link-row{display:flex;align-items:center;gap:12px;min-width:0;min-height:72px;margin:0;padding:12px 14px;background:transparent;border:0;border-radius:0;box-shadow:none;animation:libraryRowIn .24s var(--e) both}
 .link-row+.link-row{border-top:1px solid #ffffff0d}
 .link-row:hover{background:#ffffff05;border-color:#ffffff0d}
-.link-emoji{width:42px;height:42px;flex:0 0 42px;border:1px solid color-mix(in srgb,var(--lc) 24%,transparent);background:color-mix(in srgb,var(--lc) 10%,#141416);border-radius:9px;font-size:20px}
+.link-icon{width:42px;height:42px;flex:0 0 42px;border:1px solid color-mix(in srgb,var(--lc) 24%,transparent);background:color-mix(in srgb,var(--lc) 10%,#141416);border-radius:9px;font-size:20px}
 .link-details{gap:4px;flex:1;min-width:0}
 .link-name{display:block;max-width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:650 13px/1.3 var(--ui);letter-spacing:-.015em;color:#f2f2f4}
 .link-name:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
@@ -451,7 +451,7 @@ footer{margin:0 var(--pad);padding:24px 0 34px}
 @media(max-width:760px){
 .library-tools{gap:7px}.library-search{height:36px;max-width:none}.library-filter{height:36px;font-size:11px;padding:0 8px}
 .link-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:9px;padding:11px 12px;min-height:0}
-.link-emoji{width:40px;height:40px}
+.link-icon{width:40px;height:40px}
 .link-name{font-size:13px}.link-url{font-size:11px}.link-time{display:none}
 .link-actions{grid-column:1/-1;display:flex;justify-content:stretch;gap:6px;margin-top:1px}
 .link-action{flex:0 0 36px;width:36px;height:36px;min-height:36px}
@@ -461,6 +461,9 @@ footer{margin:0 var(--pad);padding:24px 0 34px}
 }
 @media(prefers-reduced-motion:reduce){.link-row{animation:none}}
 
+
+/* Consistent monochrome vector icons, no emoji glyphs. */
+.link-icon{color:#bfc0c8;background:#19191d;border:1px solid #ffffff12}.link-icon svg{width:21px;height:21px;display:block;flex:none}
 </style>
 </head>
 <body>
@@ -572,12 +575,12 @@ t.scrollLeft=left;$("#bbplay").disabled=!!busy;$("#bbplay").innerHTML=busy?"Busc
 function card(r,where){
 var c=CATS[r.category]||CATS.netflix,url=safe(r.url);if(!url)return "";
 var starIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.3.9-4.5 4.4 1 6.2-5.5-3-5.5 3 1-6.2L3 9.5l6.3-.9z"/></svg>';
-var on=lib().list.includes(r.id),emoji={netflix:"🎬",anime:"🌸",dorama:"🎭"}[r.category]||"🔗",id=esc(r.id),u=esc(url),name=esc(r.name);
+var on=lib().list.includes(r.id),categoryIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+({netflix:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',anime:'<path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3L12 3Z"/>',dorama:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5m8-5v5m-7 4 3 2 3-2"/>'}[r.category]||'<path d="m10 13 4-4m-6 6-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 2 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/>')+'</svg>',id=esc(r.id),u=esc(url),name=esc(r.name);
 var copyIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>';
 var shareIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.7 10.5 6.6-4M8.7 13.5l6.6 4"/></svg>';
 var visitIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h6v6m0-6-9 9m7-1v6H5V7h6"/></svg>';
 var delIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M5 6l1 14h12l1-14M9 6V3h6v3M10 10v6m4-6v6"/></svg>';
-return '<article class="link-row" style="--lc:'+c.c+'"><span class="link-emoji" aria-hidden="true">'+emoji+'</span><div class="link-details"><button type="button" class="link-name" data-item="'+id+'" title="Ver detalhes">'+name+'</button><div class="link-meta"><span class="link-category"><i></i>'+esc(c.label)+'</span><a class="link-url" href="'+u+'" target="_blank" rel="noopener noreferrer" title="'+u+'">'+u+'</a></div></div><span class="link-time">'+esc(time(r.ts))+'</span><div class="link-actions"><button class="link-action" data-copy="'+u+'" title="Copiar" aria-label="Copiar link">'+copyIcon+'<span>Copiar</span></button><button class="link-action" data-share="'+u+'" data-share-name="'+name+'" title="Compartilhar" aria-label="Compartilhar link">'+shareIcon+'<span>Compartilhar</span></button><a class="link-action visit" href="'+u+'" target="_blank" rel="noopener noreferrer" title="Acessar" aria-label="Acessar link">'+visitIcon+'<span>Acessar</span></a>'+(where==="list"?"":'<button class="link-action favorite '+(on?"on":"")+'" data-fav="'+id+'" title="'+(on?"Remover dos favoritos":"Adicionar aos favoritos")+'" aria-label="'+(on?"Remover dos favoritos":"Adicionar aos favoritos")+'">'+starIcon+'</button>')+'<button class="link-action remove" '+(where==="list"?'data-unfavorite':'data-del')+'="'+id+'" title="'+(where==="list"?"Remover dos favoritos":"Excluir link")+'" aria-label="'+(where==="list"?"Excluir dos favoritos":"Excluir link")+'">'+delIcon+'<span>Excluir</span></button></div></article>';
+return '<article class="link-row" style="--lc:'+c.c+'"><span class="link-icon" aria-hidden="true">'+categoryIcon+'</span><div class="link-details"><button type="button" class="link-name" data-item="'+id+'" title="Ver detalhes">'+name+'</button><div class="link-meta"><span class="link-category"><i></i>'+esc(c.label)+'</span><a class="link-url" href="'+u+'" target="_blank" rel="noopener noreferrer" title="'+u+'">'+u+'</a></div></div><span class="link-time">'+esc(time(r.ts))+'</span><div class="link-actions"><button class="link-action" data-copy="'+u+'" title="Copiar" aria-label="Copiar link">'+copyIcon+'<span>Copiar</span></button><button class="link-action" data-share="'+u+'" data-share-name="'+name+'" title="Compartilhar" aria-label="Compartilhar link">'+shareIcon+'<span>Compartilhar</span></button><a class="link-action visit" href="'+u+'" target="_blank" rel="noopener noreferrer" title="Acessar" aria-label="Acessar link">'+visitIcon+'<span>Acessar</span></a>'+(where==="list"?"":'<button class="link-action favorite '+(on?"on":"")+'" data-fav="'+id+'" title="'+(on?"Remover dos favoritos":"Adicionar aos favoritos")+'" aria-label="'+(on?"Remover dos favoritos":"Adicionar aos favoritos")+'">'+starIcon+'</button>')+'<button class="link-action remove" '+(where==="list"?'data-unfavorite':'data-del')+'="'+id+'" title="'+(where==="list"?"Remover dos favoritos":"Excluir link")+'" aria-label="'+(where==="list"?"Excluir dos favoritos":"Excluir link")+'">'+delIcon+'<span>Excluir</span></button></div></article>';
 }
 function copyLink(url){
  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(url);
