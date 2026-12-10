@@ -582,13 +582,25 @@ body.profile-blurring #veil.profile-transition{background:transparent}
 .intro-consent .intro-consent-status:empty{display:none}
 .intro-consent .intro-consent-status{font-size:11px;color:#efb5b5}
 @media(max-height:440px){#stream-intro.intro-consent-open .intro-consent{padding:16px 22px;gap:8px}.intro-consent-icon{width:36px;height:36px;margin:0}.intro-consent h2{font-size:19px}.intro-consent-actions button{height:38px}}
+
+/* Minimal translucent audio permission: the actual profile screen remains visible underneath. */
+#stream-intro.intro-consent-open{background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(17px);backdrop-filter:blur(17px)}
+#stream-intro.intro-consent-open .intro-consent{width:min(90vw,370px);padding:26px 24px 23px;gap:12px;background:rgba(20,20,23,.47);border:1px solid #ffffff17;border-radius:14px;box-shadow:0 12px 50px #0004;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#stream-intro .intro-consent h2{font-size:21px;letter-spacing:-.025em;color:#fff}
+#stream-intro .intro-consent p{font-size:13px;line-height:1.6;color:#c2c2c8;max-width:295px}
+#stream-intro .intro-consent-actions{gap:8px;margin-top:6px}
+#stream-intro #intro-allow{background:#e50914;border-color:#e50914}
+#stream-intro #intro-deny{background:transparent;border-color:#ffffff24;color:#dedee2}
+#stream-intro #intro-deny:hover{background:#ffffff10}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html:has(#stream-intro.intro-consent-open) #gate{filter:blur(15px)}}
+@media(max-height:440px){#stream-intro.intro-consent-open .intro-consent{padding:18px 22px;gap:8px}#stream-intro .intro-consent h2{font-size:19px}}
 </style>
 <link rel="stylesheet" href="./tailwind.generated.css" id="tailwind-build" onerror="this.remove();var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';s.async=true;document.head.appendChild(s)">
 <style type="text/tailwindcss">@theme { --color-cinema: #e50914; --color-cinema-surface: #151518; --color-cinema-muted: #a2a2ac; --ease-cinema: cubic-bezier(.16,1,.3,1); --radius-cinema: 12px; }</style>
 </head>
 <body>
 <audio id="opening-track" preload="auto" playsinline webkit-playsinline style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true"><source src="./intro-audio.mp3?v=07d26e5" type="audio/mpeg"></audio>
-<div id="stream-intro" class="intro-waiting" role="dialog" aria-label="Abertura ISEARCH" aria-modal="true">
+<div id="stream-intro" class="intro-waiting intro-consent-open" role="dialog" aria-label="Abertura ISEARCH" aria-modal="true">
 <div class="intro-stage" aria-hidden="true"><div class="intro-halo"></div><div class="intro-rays"></div><div class="intro-vignette"></div></div>
 <div class="intro-word" aria-hidden="true"><svg class="iserch-wordmark" viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor">
 <path d="M10 8H36V169L10 173Z"/>
@@ -599,7 +611,7 @@ body.profile-blurring #veil.profile-transition{background:transparent}
 <path d="M455 8H480Q504 8 504 34V55H478V37Q478 34 474 34H459Q455 34 455 39V123Q455 129 459 129L474 131Q478 131 478 126V106L504 109V137Q504 158 480 156L455 153Q429 151 429 126V34Q429 8 455 8Z"/>
 <path d="M521 8H547V72L587 77V8H613V173L587 169V104L547 99V163L521 158Z"/>
 </svg><div class="intro-shine"></div></div>
-<section class="intro-consent" aria-labelledby="intro-consent-title"><div class="intro-consent-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></div><h2 id="intro-consent-title">Melhore sua experiência</h2><p>Permite que o ISearch reproduza áudio para uma experiência mais imersiva?</p><div class="intro-consent-actions"><button type="button" id="intro-allow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg><span>Ativar áudio</span></button><button type="button" id="intro-deny">Continuar sem áudio</button></div><p class="intro-consent-status" role="status" aria-live="polite"></p></section><div class="intro-actions"><button type="button" class="intro-control" id="intro-skip">Pular</button></div></div>
+<section class="intro-consent" aria-labelledby="intro-consent-title"><h2 id="intro-consent-title">Permissão De áudio</h2><p>Permite que o site toque áudios para melhorar sua experiência auditiva.</p><div class="intro-consent-actions"><button type="button" id="intro-allow"><span>Permitir</span></button><button type="button" id="intro-deny">Continuar sem áudio</button></div><p class="intro-consent-status" role="status" aria-live="polite"></p></section><div class="intro-actions"><button type="button" class="intro-control" id="intro-skip">Pular</button></div></div>
 <div id="amb" aria-hidden="true"></div>
 <section id="gate"><div class="gbar"><span class="mark" aria-label="ISearch"><svg class="iserch-wordmark" viewBox="0 0 580 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor">
 <path d="M9 10H36V167L9 172Z"/>
@@ -668,11 +680,18 @@ function audioContext(){try{var A=window.AudioContext||window.webkitAudioContext
 // The intro soundtrack is independent of the site's short UI sound effects.
 var openingPlaying=false,introActive=false;
 function openingAudio(){return document.getElementById("opening-track")}
+// The supplied MP3 has about 3.3 seconds of silent frames, then the opening impact.
+var INTRO_AUDIO_START=3.40,INTRO_AUDIO_END=7.30;
+function seekOpeningAudio(){
+ var audio=openingAudio();if(!audio)return;
+ try{if(audio.readyState>=1&&Math.abs(audio.currentTime-INTRO_AUDIO_START)>.03)audio.currentTime=INTRO_AUDIO_START;}catch(e){console.info("Intro seek",e.name);}
+}
 function tryOpeningSound(){
  if(!introActive||openingPlayed)return Promise.resolve(false);
  var audio=openingAudio();if(!audio)return Promise.reject(new Error("Áudio indisponível"));
  audio.muted=false;audio.volume=1;
- try{return Promise.resolve(audio.play()).then(function(){return true})}catch(error){return Promise.reject(error)}
+ // Set the start point synchronously before play, within the permission click.
+ try{audio.currentTime=INTRO_AUDIO_START;return Promise.resolve(audio.play()).then(function(){return true})}catch(error){return Promise.reject(error)}
 }
 function tone(good){if(muted)return;var ctx=audioContext();if(!ctx)return;function start(){if(ctx.state!=="running")return;try{var t=ctx.currentTime;[good?440:135,good?660:85].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain(),s=t+i*.09;o.type="sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.085,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.18);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+.2)})}catch(e){}}if(ctx.state==="running")start();else ctx.resume().then(start,function(){})}
 function paintSound(){$$("[data-sound]").forEach(function(b){b.innerHTML=icon(muted?"mute":"sound");b.setAttribute("aria-pressed",String(!muted))})}
@@ -876,27 +895,28 @@ function runStreamIntro(){
  function finish(){
    if(closed)return;closed=true;introActive=false;clearTimeout(timeout);clearTimeout(loadTimer);
    document.removeEventListener("keydown",key,true);
-   if(audio){audio.pause();audio.removeEventListener("playing",onPlaying);audio.removeEventListener("error",onError);}
+   if(audio){audio.pause();audio.removeEventListener("playing",onPlaying);audio.removeEventListener("error",onError);audio.removeEventListener("seeked",onProgress);audio.removeEventListener("timeupdate",onProgress);audio.removeEventListener("loadedmetadata",seekOpeningAudio);}
    openingPlaying=false;gate.inert=false;root.classList.remove("intro-playing");el.classList.remove("intro-waiting","intro-consent-open");el.classList.add("intro-exit");setTimeout(function(){el.remove()},reduced?50:560);
  }
  function begin(withAudio){
    if(closed||started)return;started=true;clearTimeout(loadTimer);
    if(!withAudio&&audio)audio.pause();
    el.classList.remove("intro-waiting","intro-consent-open");
-   var duration=withAudio&&audio&&Number.isFinite(audio.duration)?Math.min(12000,Math.ceil(audio.duration*1000)+150):0;
+   var duration=withAudio&&audio?Math.ceil((INTRO_AUDIO_END-INTRO_AUDIO_START)*1000)+100:0;
    timeout=setTimeout(finish,Math.max(reduced?1400:4300,duration));
  }
  function failed(){
    if(closed||started||!requested)return;
    requested=false;clearTimeout(loadTimer);if(audio)audio.pause();allow.disabled=false;
-   allow.querySelector("span").textContent="Ativar áudio";
+   allow.querySelector("span").textContent="Permitir";
    status.textContent="Não foi possível iniciar o áudio. Tente novamente ou continue sem áudio.";
  }
- function onPlaying(){if(!requested||closed){if(audio)audio.pause();return;}openingPlayed=true;openingPlaying=true;begin(true);}
+ function onPlaying(){if(!requested||closed){if(audio)audio.pause();return;}if(audio.currentTime<INTRO_AUDIO_START-.10){try{audio.currentTime=INTRO_AUDIO_START;}catch(e){}return;}openingPlayed=true;openingPlaying=true;begin(true);}
+ function onProgress(){if(!requested||closed)return;if(!started&&!audio.paused&&!audio.seeking&&audio.currentTime>=INTRO_AUDIO_START-.10)onPlaying();if(started&&audio.currentTime>=INTRO_AUDIO_END){audio.pause();openingPlaying=false;}}
  function onError(){console.error("ISearch opening media error",audio&&audio.error);failed();}
  allow.addEventListener("click",function(){
    if(closed||started||requested)return;
-   requested=true;allow.disabled=true;allow.querySelector("span").textContent="Carregando áudio";status.textContent="";
+   requested=true;allow.disabled=true;allow.querySelector("span").textContent="Carregando...";status.textContent="";
    muted=false;save(KEY.m,false);paintSound();
    if(!audio){failed();return;}
    // Playback starts directly in the click event; the playing event starts the animation in sync.
@@ -911,7 +931,7 @@ function runStreamIntro(){
    if(![allow,deny,skip].includes(e.target))e.stopImmediatePropagation();
  }
  document.addEventListener("keydown",key,true);
- if(audio){audio.addEventListener("playing",onPlaying);audio.addEventListener("error",onError);audio.addEventListener("ended",function(){openingPlaying=false},{once:true});}
+ if(audio){audio.addEventListener("playing",onPlaying);audio.addEventListener("error",onError);audio.addEventListener("seeked",onProgress);audio.addEventListener("timeupdate",onProgress);audio.addEventListener("loadedmetadata",seekOpeningAudio,{once:true});seekOpeningAudio();audio.addEventListener("ended",function(){openingPlaying=false},{once:true});}
 }
 
 var sectionObserver=null;
