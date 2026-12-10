@@ -718,9 +718,9 @@ function enter(id){
  setTimeout(function(){
    try{
      if(sourceTile)sourceTile.style.visibility="";
-     gate.hidden=true;home.hidden=false;nav.hidden=false;
+     gate.hidden=true;home.hidden=false;nav.hidden=false;startRot();
      $("#user").innerHTML=face(p.color)+'<svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>';
-     startRot();closeNavMenus();render();window.scrollTo(0,0);updateNav();
+     closeNavMenus();render();window.scrollTo(0,0);updateNav();
    }finally{document.body.classList.remove("profile-blurring");veil.classList.add("profile-out");}
  },reduced?180:1220);
  setTimeout(function(){if(sourceTile)sourceTile.style.visibility="";veil.hidden=true;veil.classList.remove("profile-out");document.body.classList.remove("profile-blurring");gate.inert=false;home.inert=false;nav.inert=false;profileMoving=false;},reduced?250:1630);
@@ -747,14 +747,15 @@ function showBanner(k){
  ORDER.forEach(function(key){var other=bannerImages[key];if(other!==im&&other!==previous)other.classList.remove("banner-current","banner-previous")});
  if(previous)setTimeout(function(){if(bannerActive!==previous)previous.classList.remove("banner-previous")},850);
 }
-var bannerDeadline=0;
-function startRot(){bannerDeadline=Date.now()+9000;}
+var bannerDeadline=0, BANNER_INTERVAL=9000;
+function startRot(){bannerDeadline=Date.now()+BANNER_INTERVAL;}
 function tickBanner(){
- if(!pid||$("#home").hidden){bannerDeadline=0;return;}
+ // The home being visible is the only requirement for autoplay.
+ // Do not depend on a click, focus, profile flags, or document visibility.
+ if($("#home").hidden){bannerDeadline=0;return;}
  if(!bannerDeadline){startRot();return;}
- if(document.hidden||profileMoving)return;
  if(Date.now()<bannerDeadline)return;
- bannerDeadline=Date.now()+9000;
+ bannerDeadline=Date.now()+BANNER_INTERVAL;
  var index=ORDER.indexOf(featured);
  setFeatured(ORDER[(index+1+ORDER.length)%ORDER.length]);
 }
@@ -764,8 +765,19 @@ function setFeatured(k){
  $("#bbsyn").textContent=c.syn;$("#bbcat").textContent="Em destaque: "+c.label;
  $("#bbpills").innerHTML=ORDER.map(function(x){return '<button class="bpill '+(x===k?"on":"")+'" data-feat="'+x+'" aria-pressed="'+String(x===k)+'" style="--c:'+CATS[x].c+'"><i></i>'+CATS[x].label+'</button>'}).join("");
 }
-document.addEventListener("visibilitychange",function(){if(!document.hidden)tickBanner()});
+// Observe the actual home screen becoming visible, including the initial profile entry.
+function syncBannerVisibility(){
+ if($("#home").hidden){bannerDeadline=0;return;}
+ if(!bannerDeadline)startRot();
+}
+if(typeof MutationObserver==="function"){
+ var bannerObserver=new MutationObserver(syncBannerVisibility);
+ bannerObserver.observe($("#home"),{attributes:true,attributeFilter:["hidden"]});
+}
+document.addEventListener("visibilitychange",tickBanner);
+window.addEventListener("pageshow",tickBanner);
 rot=setInterval(tickBanner,250);
+syncBannerVisibility();
 function renderCats(){
 var d=lib(),t=$("#posters"),left=t.scrollLeft;
 var kicks={netflix:icon("play"),anime:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5 14.2 9l6.8.3-5.3 4.2 1.9 6.5L12 16.4 6.4 20l1.9-6.5L3 9.3 9.8 9Z"/></svg>',dorama:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.7-9.3-9A5.2 5.2 0 0 1 12 6.6 5.2 5.2 0 0 1 21.3 12c-1.8 4.3-9.3 9-9.3 9Z"/></svg>'};
@@ -874,7 +886,7 @@ function updateNav(){
  var nav=$("#nav"),y=scrollY,max=document.documentElement.scrollHeight-innerHeight;
  nav.classList.toggle("solid",y>40);
  var active="#inicio";["categorias","fontes","lista"].forEach(function(id){if($("#"+id).getBoundingClientRect().top<innerHeight*.35)active="#"+id});
- $(".nlinks a").forEach(function(a){a.classList.toggle("active",a.getAttribute("href")===active&&(!a.dataset.feat||a.dataset.feat===featured))});
+ $$(".nlinks a").forEach(function(a){a.classList.toggle("active",a.getAttribute("href")===active&&(!a.dataset.feat||a.dataset.feat===featured))});
 }
 
 addEventListener("scroll",updateNav,{passive:true});runStreamIntro();paintSound();renderGate();
