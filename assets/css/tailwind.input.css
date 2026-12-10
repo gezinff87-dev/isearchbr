@@ -1,6 +1,7 @@
 /* Tailwind v4 production stylesheet. npm run build:css */
 @import "tailwindcss" source(none);
-@source "./index.html";
+@source "../../index.html";
+@source "../js";
 @theme {
   --color-cinema: #e50914;
   --color-cinema-surface: #151518;

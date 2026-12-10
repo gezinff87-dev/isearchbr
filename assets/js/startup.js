@@ -1,0 +1,1 @@
+setTimeout(function(){var e=document.getElementById("stream-intro");if(e&&e.dataset.initialized!=="true"){e.remove();document.documentElement.classList.remove("intro-playing");var g=document.getElementById("gate");if(g)g.inert=false;}},6500);
