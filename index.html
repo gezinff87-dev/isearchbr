@@ -558,18 +558,18 @@ body.profile-blurring #veil.profile-transition{background:transparent}
 <style type="text/tailwindcss">@theme { --color-cinema: #e50914; --color-cinema-surface: #151518; --color-cinema-muted: #a2a2ac; --ease-cinema: cubic-bezier(.16,1,.3,1); --radius-cinema: 12px; }</style>
 </head>
 <body>
-<div id="stream-intro" role="dialog" aria-label="Abertura ISearch" aria-modal="true">
+<div id="stream-intro" role="dialog" aria-label="Abertura ISEARCH" aria-modal="true">
 <div class="intro-stage" aria-hidden="true"><div class="intro-halo"></div><div class="intro-rays"></div><div class="intro-vignette"></div></div>
-<div class="intro-word" aria-hidden="true"><svg class="iserch-wordmark" viewBox="0 0 580 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor">
-<path d="M9 10H36V167L9 172Z"/>
-<path d="M80 10H111Q135 10 135 33V52H109V37Q109 34 105 34H87Q83 34 83 38V61Q83 66 90 70L121 90Q135 99 135 120V137Q135 155 111 158L81 162Q56 165 56 141V123L83 120V135Q83 139 88 138L105 137Q109 136 109 131V122Q109 117 103 113L70 92Q56 83 56 63V35Q56 10 80 10Z"/>
-<path fill-rule="evenodd" d="M177 48H202Q224 48 224 71V103H174V129Q174 133 179 133L198 132Q202 132 202 128V116H224V132Q224 151 202 152L177 154Q151 156 151 133V72Q151 48 177 48ZM174 71V85H202V71Q202 67 198 67H178Q174 67 174 71Z"/>
-<path fill-rule="evenodd" d="M263 48H289Q312 48 312 71V149L289 150V142Q280 151 266 151H260Q240 151 240 130V104Q240 82 262 82H289V72Q289 67 284 67H267Q262 67 262 72V76H241V71Q241 48 263 48ZM267 102Q263 102 263 107V127Q263 132 268 132H283Q289 132 289 126V102Z"/>
-<path d="M329 48H352V61Q361 48 376 48H386V72H375Q352 72 352 91V149H329Z"/>
-<path d="M421 48H447Q470 48 470 71V87H447V73Q447 68 442 68H425Q420 68 420 73V128Q420 133 425 133L442 134Q447 134 447 129V114H470V135Q470 155 447 155L421 153Q397 152 397 130V72Q397 48 421 48Z"/>
-<path d="M487 10H511V61Q520 48 536 48H544Q567 48 567 72V164L543 162V78Q543 70 535 70H520Q511 70 511 80V159L487 156Z"/>
+<div class="intro-word" aria-hidden="true"><svg class="iserch-wordmark" viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor">
+<path d="M10 8H36V169L10 173Z"/>
+<path d="M76 8H105Q128 8 128 31V51H102V36Q102 32 98 32H81Q77 32 77 36V61Q77 66 84 70L115 91Q128 100 128 118V136Q128 154 105 157L76 161Q51 165 51 139V122L77 119V135Q77 139 82 138L98 136Q102 135 102 131V122Q102 118 96 114L65 92Q51 82 51 62V33Q51 8 76 8Z"/>
+<path d="M145 8H218V34H172V65H212V90H172V126L218 122V148L145 154Z"/>
+<path fill-rule="evenodd" d="M255 8H294L317 147L290 146L285 115H264L259 147L232 148ZM268 90H281L274.5 44Z"/>
+<path fill-rule="evenodd" d="M331 8H382Q407 8 407 32V73Q407 93 390 98L416 151L386 149L362 100H358V149L331 147ZM358 34V75H377Q381 75 381 70V39Q381 34 377 34Z"/>
+<path d="M455 8H480Q504 8 504 34V55H478V37Q478 34 474 34H459Q455 34 455 39V123Q455 129 459 129L474 131Q478 131 478 126V106L504 109V137Q504 158 480 156L455 153Q429 151 429 126V34Q429 8 455 8Z"/>
+<path d="M521 8H547V72L587 77V8H613V173L587 169V104L547 99V163L521 158Z"/>
 </svg><div class="intro-shine"></div></div>
-<div class="intro-actions"><button type="button" class="intro-control" id="intro-audio" aria-label="Ativar som da abertura">Ativar som</button><button type="button" class="intro-control" id="intro-skip">Pular</button></div></div>
+<div class="intro-actions"><button type="button" class="intro-control" id="intro-skip">Pular</button></div></div>
 <div id="amb" aria-hidden="true"></div>
 <section id="gate"><div class="gbar"><span class="mark" aria-label="ISearch"><svg class="iserch-wordmark" viewBox="0 0 580 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor">
 <path d="M9 10H36V167L9 172Z"/>
@@ -651,6 +651,31 @@ function playCinemaSound(){
  if(ctx.state==="running")return Promise.resolve(start());
  return ctx.resume().then(start,function(){return false});
 }
+// Attempt the opening sound immediately; retry on the first browser-authorized gesture.
+var openingPlaying=false;
+function tryOpeningSound(){
+ if(muted||openingPlayed||openingPlaying)return;
+ var ctx=audioContext();if(!ctx)return;
+ function playOnce(){
+   if(muted||openingPlayed||openingPlaying||ctx.state!=="running")return;
+   openingPlaying=true;
+   playCinemaSound().then(function(ok){openingPlaying=false;if(ok){openingPlayed=true;removeOpeningGestures()}},function(){openingPlaying=false});
+ }
+ if(ctx.state==="running"){playOnce();return;}
+ try{ctx.resume().then(playOnce,function(){})}catch(e){}
+}
+function removeOpeningGestures(){
+ document.removeEventListener("pointerdown",tryOpeningSound,true);
+ document.removeEventListener("touchend",tryOpeningSound,true);
+ document.removeEventListener("keydown",tryOpeningSound,true);
+}
+function autoOpeningSound(){
+ if(muted||openingPlayed)return;
+ document.addEventListener("pointerdown",tryOpeningSound,{capture:true,passive:true});
+ document.addEventListener("touchend",tryOpeningSound,{capture:true,passive:true});
+ document.addEventListener("keydown",tryOpeningSound,true);
+ tryOpeningSound();
+}
 function tone(good){if(muted)return;var ctx=audioContext();if(!ctx)return;function start(){if(ctx.state!=="running")return;try{var t=ctx.currentTime;[good?440:135,good?660:85].forEach(function(f,i){var o=ctx.createOscillator(),g=ctx.createGain(),s=t+i*.09;o.type="sine";o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.085,s+.015);g.gain.exponentialRampToValueAtTime(.0001,s+.18);o.connect(g).connect(ctx.destination);o.start(s);o.stop(s+.2)})}catch(e){}}if(ctx.state==="running")start();else ctx.resume().then(start,function(){})}
 function paintSound(){$$("[data-sound]").forEach(function(b){b.innerHTML=icon(muted?"mute":"sound");b.setAttribute("aria-pressed",String(!muted))})}
 var activeToasts=[];
@@ -702,7 +727,7 @@ function enter(id){
  else{sourceTile=$$("#menus [data-switch]").find(function(b){return b.dataset.switch===id});if(sourceTile)sourceTile=sourceTile.querySelector(".nav-av");}
  if(sourceTile)from=sourceTile.getBoundingClientRect();
  profileMoving=true;seq++;busy=false;err=null;pid=id;lib();bannerDeadline=0;clearLibraryFilter("src");clearLibraryFilter("list");
- if(!muted){if(!openingPlayed)playCinemaSound().then(function(ok){if(ok)openingPlayed=true});else tone(true);}
+ if(!muted){if(!openingPlayed)tryOpeningSound();else if(!openingPlaying)tone(true);}
  veil.classList.remove("profile-out");av.innerHTML=face(p.color);$("#load-name").textContent=p.name;
  gate.inert=true;home.inert=true;nav.inert=true;veil.hidden=false;document.body.classList.add("profile-blurring");
  var target=av.getBoundingClientRect();
@@ -843,21 +868,18 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal(
 
 function runStreamIntro(){
  var el=$("#stream-intro"),gate=$("#gate"),root=document.documentElement;if(!el)return;
- var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,closed=false,timeout,skip=$("#intro-skip"),sound=$("#intro-audio");
+ var reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,closed=false,timeout,skip=$("#intro-skip");
  root.classList.add("intro-playing");gate.inert=true;
  var rays=el.querySelector(".intro-rays"),colors=["#df091c","#a60526","#ec3b2c","#d51c54","#7c143e","#f57038","#3c46ad","#25a0d8"];
  var frag=document.createDocumentFragment();
  for(var i=0;i<84;i++){var line=document.createElement("i"),p=(i*97%84)/83;line.className="intro-ray";line.style.cssText="--x:"+(p*100).toFixed(2)+"%;--w:"+(1+(i*11%12))+"px;--color:"+colors[(i*7)%colors.length]+";--blur:"+(i%3*.6)+"px;--alpha:"+(0.22+(i%7)*.10).toFixed(2)+";--delay:"+(1.9+(i%13)*.055).toFixed(2)+"s;--drift:"+((p-.5)*200).toFixed(1)+"px";frag.appendChild(line)}
  rays.appendChild(frag);
- function soundNow(){if(closed||openingPlayed)return;playCinemaSound().then(function(ok){if(ok){openingPlayed=true;sound.hidden=true;}})}
  function finish(){if(closed)return;closed=true;clearTimeout(timeout);document.removeEventListener("keydown",key,true);gate.inert=false;root.classList.remove("intro-playing");el.classList.add("intro-exit");setTimeout(function(){el.remove()},reduced?50:560)}
- function key(e){if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();finish();return}if(e.key==="Tab"){var buttons=Array.from(el.querySelectorAll("button:not([hidden])"));if(!buttons.length)return;var idx=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(idx+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}if(e.target!==skip&&e.target!==sound)e.stopImmediatePropagation()}
+ function key(e){if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();finish();return}if(e.key==="Tab"){var buttons=Array.from(el.querySelectorAll("button:not([hidden])"));if(!buttons.length)return;var idx=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(idx+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return}if(e.target!==skip)e.stopImmediatePropagation()}
  skip.addEventListener("click",finish);
- sound.addEventListener("click",function(e){e.stopPropagation();muted=false;save(KEY.m,false);paintSound();soundNow()});
- el.addEventListener("pointerdown",function(e){if(e.target.closest("button"))return;if(!muted)soundNow()});
  document.addEventListener("keydown",key,true);
- // Browsers allowing autoplay play immediately; otherwise enable by gesture or profile selection.
- if(!muted){var ctx=audioContext();if(ctx&&ctx.state==="running")soundNow();}
+ // Start automatically whenever browser autoplay policy permits it.
+ autoOpeningSound();
  timeout=setTimeout(finish,reduced?1400:4300);
 }
 
