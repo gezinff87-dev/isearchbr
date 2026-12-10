@@ -79,9 +79,39 @@
 .poster[data-cat="anime"] .p-art .category-photo,.poster[data-cat="dorama"] .p-art .category-photo{object-position:50% 50%}
 @media(max-width:760px){.bb-word{width:min(94%,530px)}}
 
+
+/* ISERCH cinematic opening — isolated from the rest of the interface. */
+html.intro-playing,html.intro-playing body{overflow:hidden}
+#stream-intro{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#000;isolation:isolate;overflow:hidden;color:#e50914;touch-action:manipulation}
+#stream-intro .intro-stage{position:absolute;inset:0;overflow:hidden;perspective:850px}
+#stream-intro .intro-ribbon{position:absolute;left:50%;top:50%;width:clamp(50px,9vw,105px);height:clamp(150px,29vw,350px);transform:translate(-50%,-50%);animation:introRibbon 3.25s cubic-bezier(.65,0,.22,1) both;filter:drop-shadow(0 0 25px #e5091455)}
+#stream-intro .intro-ribbon i{position:absolute;inset:0;background:linear-gradient(90deg,#78040b,#e50914 24%,#ff1924 49%,#c00510 78%,#690007);transform-origin:top;animation:introUnfold 1.2s .12s cubic-bezier(.2,.8,.2,1) both}
+#stream-intro .intro-ribbon i:nth-child(2){inset:0 12% 0 58%;background:linear-gradient(90deg,#ff2a33,#ac000a);transform-origin:bottom;animation-delay:.26s}
+#stream-intro .intro-rays{position:absolute;inset:0;overflow:hidden;opacity:0;animation:introTunnel 3.25s ease-in-out both;mix-blend-mode:screen;pointer-events:none}
+#stream-intro .intro-ray{position:absolute;left:var(--x);top:-25%;height:150%;width:var(--w);background:linear-gradient(90deg,transparent,var(--color) 45%,var(--color) 55%,transparent);filter:blur(var(--blur));opacity:var(--alpha);transform:scaleY(.15);animation:introRay 1.15s var(--delay) cubic-bezier(.13,.68,.21,1) both;transform-origin:50% 50%}
+#stream-intro .intro-word{position:relative;z-index:2;width:min(72vw,620px);color:#e50914;filter:drop-shadow(0 0 20px #e5091444);animation:introWord 3.5s cubic-bezier(.2,.8,.2,1) both}
+#stream-intro .intro-word svg{width:100%;height:auto}
+#stream-intro .intro-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 24%,#0005 72%,#000c);pointer-events:none}
+#stream-intro .intro-actions{position:absolute;z-index:4;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px}
+#stream-intro .intro-control{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff32;border-radius:5px;background:#0a0a0a99;color:#ddd;padding:8px 13px;font:500 12px var(--ui);transition:background .2s,border-color .2s}
+#stream-intro .intro-control:hover,#stream-intro .intro-control:focus-visible{background:#292929;border-color:#fff}
+#stream-intro .intro-control svg{width:15px;height:15px}
+#stream-intro.intro-exit{pointer-events:none;animation:introExit .52s ease both}
+@keyframes introUnfold{0%{transform:scaleY(0);opacity:0}25%{opacity:1}100%{transform:scaleY(1);opacity:1}}
+@keyframes introRibbon{0%,8%{opacity:0;transform:translate(-50%,-50%) scale(.82)}22%,38%{opacity:1;transform:translate(-50%,-50%) scale(1)}64%{opacity:1;transform:translate(-50%,-50%) scale(9,5)}76%,100%{opacity:0;transform:translate(-50%,-50%) scale(17,7)}}
+@keyframes introTunnel{0%,35%{opacity:0;transform:scaleX(.04)}52%{opacity:1;transform:scaleX(.45)}69%{opacity:.85;transform:scaleX(1.8)}82%,100%{opacity:0;transform:scaleX(3.2)}}
+@keyframes introRay{0%{transform:scaleY(.15) translateX(0);opacity:0}25%{opacity:var(--alpha)}78%{transform:scaleY(1.4) translateX(var(--drift));opacity:var(--alpha)}100%{transform:scaleY(1.7) translateX(var(--drift));opacity:0}}
+@keyframes introWord{0%,64%{opacity:0;transform:scale(.89);filter:blur(10px)}77%{opacity:1;transform:scale(1.015);filter:blur(0)}100%{opacity:1;transform:scale(1);filter:blur(0)}}
+@keyframes introExit{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#stream-intro{display:none!important}html.intro-playing,html.intro-playing body{overflow:auto}}
+
 </style>
 </head>
 <body>
+<div id="stream-intro" role="dialog" aria-label="Abertura ISERCH" aria-modal="true">
+<div class="intro-stage" aria-hidden="true"><div class="intro-ribbon"><i></i><i></i></div><div class="intro-rays"></div><div class="intro-vignette"></div></div>
+<div class="intro-word" aria-hidden="true"><svg class="iserch-wordmark" viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor"><path d="M10 8H38V169L10 174Z"/><path d="M92 8H124Q148 8 148 32V54H120V36Q120 33 116 33H99Q95 33 95 37V62Q95 67 101 71L133 92Q148 102 148 121V133Q148 153 127 156L93 161Q66 165 66 139V119L94 116V134Q94 138 99 137L115 135Q120 134 120 129V119Q120 115 113 110L82 89Q66 78 66 61V34Q66 8 92 8Z"/><path d="M172 8H250V34H201V70H245V95H201V126L250 123V150L172 155Z"/><path fill-rule="evenodd" d="M276 8H336Q359 8 359 32V75Q359 94 341 99L365 150H334L310 100H304V149H276ZM304 34V75H329Q331 75 331 70V39Q331 34 326 34Z"/><path d="M416 8H443Q469 8 469 34V55H441V38Q441 34 436 34H423Q417 34 417 40V122Q417 128 423 128L436 129Q441 129 441 124V105L469 107V132Q469 157 444 155L414 153Q389 151 389 126V34Q389 8 416 8Z"/><path d="M495 8H523V74L571 78V8H599V171L571 166V105L523 101V160L495 157Z"/></svg></div>
+<div class="intro-actions"><button type="button" class="intro-control" id="intro-audio" aria-label="Ativar som da abertura" hidden>Ativar som</button><button type="button" class="intro-control" id="intro-skip">Pular</button></div></div>
 <div id="amb" aria-hidden="true"></div>
 <section id="gate"><div class="gbar"><span class="mark" aria-label="ISERCH"><svg class="iserch-wordmark" viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor"><path d="M10 8H38V169L10 174Z"/><path d="M92 8H124Q148 8 148 32V54H120V36Q120 33 116 33H99Q95 33 95 37V62Q95 67 101 71L133 92Q148 102 148 121V133Q148 153 127 156L93 161Q66 165 66 139V119L94 116V134Q94 138 99 137L115 135Q120 134 120 129V119Q120 115 113 110L82 89Q66 78 66 61V34Q66 8 92 8Z"/><path d="M172 8H250V34H201V70H245V95H201V126L250 123V150L172 155Z"/><path fill-rule="evenodd" d="M276 8H336Q359 8 359 32V75Q359 94 341 99L365 150H334L310 100H304V149H276ZM304 34V75H329Q331 75 331 70V39Q331 34 326 34Z"/><path d="M416 8H443Q469 8 469 34V55H441V38Q441 34 436 34H423Q417 34 417 40V122Q417 128 423 128L436 129Q441 129 441 124V105L469 107V132Q469 157 444 155L414 153Q389 151 389 126V34Q389 8 416 8Z"/><path d="M495 8H523V74L571 78V8H599V171L571 166V105L523 101V160L495 157Z"/></svg></span><button class="circ" data-sound aria-label="Som"></button></div><div class="gmain"><span class="gkicker"><i></i>Search Stream · V1 Free</span><h1>Quem assistiu hoje?</h1><p class="gsub">Escolha um perfil para continuar de onde parou.</p><div class="profiles" id="profiles"></div><button class="gmanage" id="gmanage">Gerenciar perfis</button><p class="ghint">Atalhos <kbd>1</kbd>–<kbd>4</kbd> para entrar direto</p></div></section>
 <header id="nav" hidden><a class="mark" href="#inicio" aria-label="ISERCH"><svg class="iserch-wordmark" viewBox="0 0 640 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="currentColor"><path d="M10 8H38V169L10 174Z"/><path d="M92 8H124Q148 8 148 32V54H120V36Q120 33 116 33H99Q95 33 95 37V62Q95 67 101 71L133 92Q148 102 148 121V133Q148 153 127 156L93 161Q66 165 66 139V119L94 116V134Q94 138 99 137L115 135Q120 134 120 129V119Q120 115 113 110L82 89Q66 78 66 61V34Q66 8 92 8Z"/><path d="M172 8H250V34H201V70H245V95H201V126L250 123V150L172 155Z"/><path fill-rule="evenodd" d="M276 8H336Q359 8 359 32V75Q359 94 341 99L365 150H334L310 100H304V149H276ZM304 34V75H329Q331 75 331 70V39Q331 34 326 34Z"/><path d="M416 8H443Q469 8 469 34V55H441V38Q441 34 436 34H423Q417 34 417 40V122Q417 128 423 128L436 129Q441 129 441 124V105L469 107V132Q469 157 444 155L414 153Q389 151 389 126V34Q389 8 416 8Z"/><path d="M495 8H523V74L571 78V8H599V171L571 166V105L523 101V160L495 157Z"/></svg></a><nav class="nlinks"><a href="#inicio">Início</a><a href="#categorias" data-feat="netflix">Netflix</a><a href="#categorias" data-feat="anime">Anime</a><a href="#categorias" data-feat="dorama">Dorama</a><a href="#lista">Minha lista</a></nav><div class="nright"><button id="bell" class="circ nbell" aria-label="Notificações"></button><button id="user" class="nav-av" aria-label="Perfil"></button><div id="menus"></div></div></header>
@@ -242,7 +272,78 @@ function menu(which){var m=$("#menus");if(m.dataset.which===which&&m.innerHTML){
 document.addEventListener("click",function(e){var b=e.target.closest("button,a,article");if(e.target===$("#modal")){closeModal();return}if(!b)return;var d=b.dataset;
 if(b.hasAttribute("data-sound")){muted=!muted;save(KEY.m,muted);paintSound();tone(true);return}if(d.pid){managing?edit(d.pid):enter(d.pid);return}if(b.id==="gmanage"){managing=!managing;renderGate();return}if(b.hasAttribute("data-close")){closeModal();return}if(d.color){editing.color=d.color;$("#edit-av").innerHTML=face(d.color);$$("[data-color]").forEach(function(x){x.classList.toggle("sel",x===b)});return}if(b.hasAttribute("data-save-profile")){var n=$("#edit-name").value.trim();if(!n)return toast("Dê um nome ao perfil.");var p=profiles.find(function(x){return x.id===editing.id});p.name=n;p.color=editing.color;save(KEY.p,profiles);closeModal();renderGate();toast("Perfil salvo.",true);return}if(d.switch){enter(d.switch);return}if(d.leave){leave(d.leave==="manage");return}if(b.id==="user"||b.id==="bell"){menu(b.id);return}if(d.feat){setFeatured(d.feat);startRot();return}if(d.cat){search(d.cat);return}if(b.id==="bbplay"){search(featured);return}if(b.id==="bbinfo"){info();return}if(d.fav){var l=lib().list,i=l.indexOf(d.fav);i<0?l.unshift(d.fav):l.splice(i,1);save(KEY.d,data);rows();if(modalItem)source(modalItem);return}if(d.copy){navigator.clipboard.writeText(d.copy).then(function(){toast("Link copiado.",true)},function(){toast("Não foi possível copiar.")});return}if(d.del){var x=lib();x.items=x.items.filter(function(r){return r.id!==d.del});x.list=x.list.filter(function(id){return id!==d.del});save(KEY.d,data);closeModal();rows();return}if(d.expand){expanded[d.expand]=!expanded[d.expand];rows();return}if(b.id==="wipe"){if(confirm("Limpar Minha lista?")){lib().list=[];save(KEY.d,data);rows()}return}if(d.item){$("#menus").innerHTML="";source(d.item)}});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeModal();$("#menus").innerHTML="";return}if(/INPUT|TEXTAREA/.test(e.target.tagName)||!$("#modal").hidden)return;var n=Number(e.key);if($("#gate").hidden&&n>=1&&n<=3)search(ORDER[n-1]);else if(!$("#gate").hidden&&!managing&&n>=1&&n<=4)enter(profiles[n-1].id);else if(e.key==="Enter"&&e.target.dataset.item)source(e.target.dataset.item)});
-addEventListener("scroll",function(){$("#nav").classList.toggle("solid",scrollY>10)},{passive:true});paintSound();renderGate();
+
+/* Play on every full page entrance, never on profile switches. */
+function runStreamIntro(){
+  var el=$("#stream-intro"),gate=$("#gate"),root=document.documentElement;
+  if(!el)return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){el.remove();return;}
+  root.classList.add("intro-playing");
+  gate.inert=true;
+  var rays=el.querySelector(".intro-rays"),colors=["#e50914","#ff112b","#d20038","#fc4926","#a30031","#ff9c39","#5e47ec","#2a9bff","#ed206b"];
+  var frag=document.createDocumentFragment();
+  for(var i=0;i<64;i++){
+    var line=document.createElement("i"),p=(i*97%64)/63;
+    line.className="intro-ray";
+    line.style.cssText="--x:"+(p*110-5).toFixed(2)+"%;--w:"+(2+(i*13%31))+"px;--color:"+colors[(i*7)%colors.length]+";--blur:"+(i%4)+"px;--alpha:"+(0.36+(i%7)*.09).toFixed(2)+";--delay:"+(1.12+(i%11)*.047).toFixed(2)+"s;--drift:"+((p-.5)*155).toFixed(1)+"px";
+    frag.appendChild(line);
+  }
+  rays.appendChild(frag);
+  var closed=false,played=false,ctx=null,timeout,finishTimer,skip=$("#intro-skip"),sound=$("#intro-audio");
+  function openingSound(){
+    if(played||closed)return;
+    try{
+      var Audio=window.AudioContext||window.webkitAudioContext;
+      if(!Audio)return;
+      ctx=ctx||new Audio();
+      if(ctx.state!=="running"){sound.hidden=muted;return;}
+      played=true;sound.hidden=true;
+      var t=ctx.currentTime+.04,master=ctx.createGain();
+      master.gain.value=.32;master.connect(ctx.destination);
+      // Original cinematic sound synthesized locally; no external soundtrack.
+      [[94,49,0,.38,.48],[142,71,.22,.65,.40],[196,98,.22,.83,.15]].forEach(function(n){
+        var o=ctx.createOscillator(),g=ctx.createGain(),s=t+n[2];
+        o.type="sine";o.frequency.setValueAtTime(n[0],s);o.frequency.exponentialRampToValueAtTime(n[1],s+n[3]);
+        g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(n[4],s+.018);g.gain.exponentialRampToValueAtTime(.0001,s+n[3]);
+        o.connect(g).connect(master);o.start(s);o.stop(s+n[3]+.03);
+      });
+      var length=Math.floor(ctx.sampleRate*.65),b=ctx.createBuffer(1,length,ctx.sampleRate),a=b.getChannelData(0);
+      for(var k=0;k<length;k++)a[k]=(Math.random()*2-1)*Math.sin(Math.PI*k/length);
+      var noise=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),gain=ctx.createGain();
+      noise.buffer=b;lp.type="lowpass";lp.frequency.setValueAtTime(210,t);lp.frequency.exponentialRampToValueAtTime(1800,t+.5);
+      gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.11,t+.22);gain.gain.exponentialRampToValueAtTime(.0001,t+.65);
+      noise.connect(lp).connect(gain).connect(master);noise.start(t);noise.stop(t+.65);
+    }catch(e){sound.hidden=true;}
+  }
+  function finish(){
+    if(closed)return;closed=true;clearTimeout(timeout);
+    document.removeEventListener("keydown",key,true);
+    gate.inert=false;root.classList.remove("intro-playing");el.classList.add("intro-exit");
+    if(ctx)ctx.close().catch(function(){});
+    finishTimer=setTimeout(function(){el.remove();},540);
+  }
+  function key(e){
+    if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();finish();return;}
+    if(e.key==="Tab"){
+      var buttons=Array.from(el.querySelectorAll("button:not([hidden])"));
+      if(!buttons.length)return;
+      var idx=buttons.indexOf(document.activeElement);
+      e.preventDefault();buttons[(idx+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();return;
+    }
+    if(e.target===skip||e.target===sound)return;
+    e.stopImmediatePropagation();
+  }
+  skip.addEventListener("click",finish);
+  sound.addEventListener("click",function(){
+    if(muted||closed)return;
+    try{var Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=ctx||new Audio();ctx.resume().then(openingSound).catch(function(){});}catch(e){}
+  });
+  document.addEventListener("keydown",key,true);
+  if(!muted)openingSound();
+  timeout=setTimeout(finish,4200);
+}
+
+addEventListener("scroll",function(){$("#nav").classList.toggle("solid",scrollY>10)},{passive:true});paintSound();renderGate();runStreamIntro();
 })();
 </script>
 </body>
